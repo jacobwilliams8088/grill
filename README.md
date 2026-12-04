@@ -6,7 +6,7 @@ Free browser cooking sandbox. Static site: no backend, no database, no accounts.
 - `index.html` is the whole game (HTML, CSS and JS in one file).
 - `about.html`, `privacy.html`, `terms.html`, `contact.html` are standalone pages (the same text also opens in-game).
 - `_headers` (Cloudflare Pages) and `vercel.json` (Vercel) add basic security headers.
-- `404.html`, `sitemap.xml`, `robots.txt` are for hosting and search engines (they assume `grill.xyz`; edit if your domain differs).
+- `404.html` and `robots.txt` are for hosting and search engines. No domain is hardcoded yet; add a `sitemap.xml` and canonical URLs once you have one.
 - `build.js` copies everything into `public/`.
 
 ## Git
@@ -21,16 +21,16 @@ npx serve public
 ## Deploy
 Push this folder to a GitHub repo, then:
 
-**Cloudflare Pages** (recommended): Create project, connect the repo. Build command `npm run build`, output directory `public`. Then Custom domains, add `grill.xyz`.
+**Cloudflare Pages** (recommended): Create project, connect the repo. Build command `npm run build`, output directory `public`. Then Custom domains, add your domain.
 
-**Vercel**: Import the repo. Framework preset Other. Build command `npm run build`, output directory `public`. Then Settings, Domains, add `grill.xyz`.
+**Vercel**: Import the repo. Framework preset Other. Build command `npm run build`, output directory `public`. Then Settings, Domains, add your domain.
 
 You can also drag the built `public/` folder into Cloudflare Pages direct upload.
 
 ## Before launch checklist
 1. Contact email is already set (`CONTACT_EMAIL` in `index.html` and in `contact.html`). Change both if it changes.
 2. Have the privacy policy and terms reviewed by a lawyer, especially since kids on school devices may play. The text is a plain-language draft, not legal advice.
-3. Replace the `grill.xyz` mentions if your domain differs.
+3. Add your domain to the canonical/OG tags in `index.html` and create a `sitemap.xml` once you have one.
 
 ## Ads (off by default)
 No ad code loads, and nothing is requested from any ad network, until you set a publisher ID. At the top of the script in `index.html`:
