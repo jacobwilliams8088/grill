@@ -1,0 +1,12 @@
+# build output (hosts rebuild it)
+public/
+
+# dependencies
+node_modules/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
