@@ -1,6 +1,6 @@
-# GRILL
+﻿# GRILL
 
-Free browser cooking sandbox. Static site: no backend, no database, no accounts. The game stores nothing on the player's device or anywhere else.
+Free browser cooking sandbox. Static site: no backend, no database, no accounts. Progress saves in the browser's localStorage (key `grill-save-v1`) on the player's own device only; nothing is sent anywhere.
 
 ## Files
 - `index.html` is the whole game (HTML, CSS and JS in one file).
@@ -50,7 +50,7 @@ Ads never cover the kitchen. A slim banner sits under the controls, a tall one b
 In `index.html`: ingredients live in `ING` (id and color), recipes in `REC` as `[name, "ingredients (a|b = substitution)", "method"]`, and ingredient mixes in `COMBO`. Methods: fry, boil, bake, grill, press.
 
 ## Known limitations
-No saving (by design), simple shape artwork, no custom-creation naming, tap/drag only (no keyboard play), sound effects are basic beeps.
+No cloud sync or export of saves, simple shape artwork, tap/drag only (no keyboard play), sound effects are basic beeps.
 
 ## Updating the live site later
 Edit or replace files in the GitHub repo (for example upload a new `index.html`). Vercel redeploys automatically. The build writes to `public/`, so set the host's Output Directory to `public`.
