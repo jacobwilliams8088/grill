@@ -19,6 +19,7 @@
 }}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
+body{overflow-x:hidden}
 body{
   background:var(--bg);color:var(--ink);
   font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
@@ -216,10 +217,31 @@ dialog::backdrop{background:rgba(28,24,19,.45)}
 #home .lg{margin-top:6px}
 .flame{width:46px;height:46px;color:var(--ac)}
 
+#service{flex:none;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 12px}
+#service[hidden]{display:none}
+.svc-hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.svc-hd b{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:16px;font-weight:600}
+.svc-note{font-size:12px;color:var(--ink2)}
+.svc-stat{margin-left:auto;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.svc-list{display:flex;gap:10px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.cust{flex:none;display:flex;gap:10px;width:min(246px,80vw);padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.cust .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex:none}
+.cust .cb{flex:1;min-width:0}
+.cust .cn{font-size:11px;color:var(--ink2)}
+.cust .co{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:17px;line-height:1.2;margin:1px 0 2px;overflow-wrap:anywhere}
+.cust .cq{font-size:11px;color:var(--ink2);font-style:italic;margin-bottom:2px}
+.cust .cw{font-size:10.5px;color:var(--ink2);overflow-wrap:anywhere}
+.cust .ca{display:flex;gap:6px;margin-top:8px}
+.cust .ca button{font-size:11px;padding:4px 9px;border-radius:6px}
+.cust .ca .go{background:var(--ac);border-color:var(--ac);color:var(--ac-ink);font-weight:600}
+.cust .ca .go:hover{background:#9d4722;border-color:#9d4722}
+.cust .ca .go:disabled{opacity:.35;background:var(--ac);border-color:var(--ac)}
+#bSrv[aria-pressed=true]{background:var(--ac-soft);border-color:var(--ac)}
+
 @media (max-width:700px){
   #main{position:relative}
   #ws{display:flex;flex-direction:column;gap:12px;padding:12px;background-image:none}
-  .st{position:relative;width:100%;min-height:0}
+  .st{position:relative;width:100%;min-height:0;flex:none}
   .hd{touch-action:pan-y;cursor:default}
   .side{
     position:absolute;z-index:6;top:0;bottom:0;left:0;width:min(78vw,264px);
@@ -243,8 +265,9 @@ dialog::backdrop{background:rgba(28,24,19,.45)}
 </style></head><body><noscript><p style="padding:20px">GRILL needs JavaScript to run. Please turn it on and reload.</p></noscript>
 <div id="home"><svg class="flame" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4c4 12 18 18 18 34a18 18 0 01-36 0c0-8 5-12 8-17 1 5 4 7 6 7-2-9 0-17 4-24z" fill="#c4713b"/><path d="M32 34c3 6 9 8 9 15a9 9 0 01-18 0c0-5 4-8 9-15z" fill="#f0b45c"/></svg><h1>GRILL</h1><p class="tag">A free browser cooking sandbox</p><button id="play">PLAY</button><p class="lg"><a href="about.html" data-pg="about">About</a><a href="privacy.html" data-pg="privacy">Privacy</a><a href="terms.html" data-pg="terms">Terms</a><a href="contact.html" data-pg="contact">Contact</a><a href="https://www.tiktok.com/@jacobgrilliams" target="_blank" rel="noopener">TikTok</a><a href="https://www.instagram.com/jacob.grilliams" target="_blank" rel="noopener">Instagram</a></p></div>
 <div id="top"><span class="logo">GRILL</span>
-<button id="bNew">New kitchen</button><button id="bBook">Recipe book</button><button id="bDaily">Challenge</button><button id="bSet">Settings</button><button id="bFs">Fullscreen</button>
+<button id="bNew">New kitchen</button><button id="bBook">Recipe book</button><button id="bDaily">Challenge</button><button id="bSrv" aria-pressed="false">Customers</button><button id="bSet">Settings</button><button id="bFs">Fullscreen</button>
 <button id="tL">Pantry</button><button id="tR">Equipment</button></div>
+<div id="service" hidden><div class="svc-hd"><b>Customers</b><span class="svc-note">No timers. They are happy to wait.</span><span class="svc-stat" id="svcStat"></span></div><div class="svc-list" id="svcList"></div></div>
 <div id="main"><div class="side" id="L"><input id="q" placeholder="Search" style="width:100%"><div id="inv"></div></div>
 <div id="ws"></div><div class="side" id="R"><div id="eq"></div></div><aside id="adSide" hidden></aside></div>
 <div id="bot"><button id="bUn">Undo</button><button id="bRe">Redo</button><button id="bClr">Clear</button><button id="bPause">Pause</button>
@@ -373,7 +396,7 @@ const ids=new Set(S.st.map(s=>s.id));for(const[id,o]of EL)if(!ids.has(id)){o.el.
 S.st.forEach((st,i)=>{let o=EL.get(st.id);if(!o){const el=document.createElement("div");el.dataset.id=st.id;ws.appendChild(el);o={el,sig:""};EL.set(st.id,o)}
 const el=o.el;el.className="st"+(S.sel===st.id?" sel":"")+(moving===st.id?" mvg":"");if(c){el.style.left=el.style.top=""}else{el.style.left=st.x+"px";el.style.top=st.y+"px"}
 if(ws.children[i]!==el)ws.insertBefore(el,ws.children[i]||null);const sg=sig(st);if(sg!==o.sig){o.sig=sg;el.innerHTML=inner(st)}dyn(st,el)});
-ws.classList.toggle("empty",!S.st.length);showOrd()}
+ws.classList.toggle("empty",!S.st.length);showOrd();drawService()}
 $("ws").addEventListener("pointerdown",e=>{if(compact())return;const h=e.target.closest(".hd");if(!h)return;const el=h.parentElement,st=S.st.find(s=>s.id==el.dataset.id);drag={st,el,dx:e.clientX-st.x,dy:e.clientY-st.y,m:false};S.sel=st.id});
 addEventListener("pointermove",e=>{if(!drag)return;if(!drag.m){snap();drag.m=true}drag.st.x=Math.max(0,e.clientX-drag.dx);drag.st.y=Math.max(0,e.clientY-drag.dy);drag.el.style.left=drag.st.x+"px";drag.el.style.top=drag.st.y+"px"});
 addEventListener("pointerup",()=>{if(drag){const m=drag.m;drag=null;if(m)draw()}});
@@ -404,7 +427,7 @@ $("dlg").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTar
 $("play").onclick=()=>Ads.startup(()=>{$("home").remove();if(!S.order)newOrder();if(!S.st.length){["bowl","pan","oven","board","plate"].forEach(t=>S.st.push({id:uid++,t,items:[],T:20,on:false}));S.sel=1}draw()});
 $("bNew").onclick=()=>{snap();S.st=[];S.sel=null;draw()};
 $("bBook").onclick=()=>modal(mineHTML()+"<h3>Recipe book</h3>"+REC.filter(r=>!r.custom).map(r=>`<p><b>${book.includes(r.name)?r.name:"???"}</b><br>${book.includes(r.name)?r.need.join(", ")+" · "+r.m.join("/"):"Undiscovered"}</p>`).join("")+"<h3>Foods you've made ("+foods.size+")</h3><p>"+([...foods].join(", ")||"Cook something!")+"</p>");
-$("bSet").onclick=()=>modal("<h3>Settings</h3><p>Use the Speed slider in the bottom bar. Drag a station by its title to move it.</p><p><b>How to play</b><br>1. Tap an ingredient, then tap a station (or drag it in).<br>2. Pick the whisk to mix in a bowl, and the knife to chop on the board.<br>3. Move food by tapping it, then tapping another station, or drag it.<br>4. Press Heat on the pan, pot, oven or grill and watch it cook. Take food off before it burns.</p><p><label><input type=\"checkbox\" onchange=\"beep.off=this.checked\" "+(beep.off?"checked":"")+"> Mute sounds</label></p><p><label><input type=\"checkbox\" onchange=\"useF=this.checked;draw()\" "+(useF?"checked":"")+"> Use Fahrenheit</label></p><p>Your kitchen, recipes and meals save automatically on this device only and are never sent anywhere. <button onclick='persist(true)'>Save now</button> <button onclick='eraseSave()'>Erase save</button></p><p class=\"lg\"><a href=\"about.html\" data-pg=\"about\">About</a><a href=\"privacy.html\" data-pg=\"privacy\">Privacy</a><a href=\"terms.html\" data-pg=\"terms\">Terms</a><a href=\"contact.html\" data-pg=\"contact\">Contact</a><a href=\"https://www.tiktok.com/@jacobgrilliams\" target=\"_blank\" rel=\"noopener\">TikTok</a><a href=\"https://www.instagram.com/jacob.grilliams\" target=\"_blank\" rel=\"noopener\">Instagram</a></p><p><small>Ads: set AD_CONFIG.publisherId and slot IDs in the file. Until then no ad code loads.</small></p>");
+$("bSet").onclick=()=>modal("<h3>Settings</h3><p>Use the Speed slider in the bottom bar. Drag a station by its title to move it.</p><p><b>How to play</b><br>1. Tap an ingredient, then tap a station (or drag it in).<br>2. Pick the whisk to mix in a bowl, and the knife to chop on the board.<br>3. Move food by tapping it, then tapping another station, or drag it.<br>4. Press Heat on the pan, pot, oven or grill and watch it cook. Take food off before it burns.<br>5. Customers: open Customers, cook an order and serve it from a plate. There is no timer and nobody gets upset.</p><p><label><input type=\"checkbox\" onchange=\"beep.off=this.checked\" "+(beep.off?"checked":"")+"> Mute sounds</label></p><p><label><input type=\"checkbox\" onchange=\"useF=this.checked;draw()\" "+(useF?"checked":"")+"> Use Fahrenheit</label></p><p>Your kitchen, recipes and meals save automatically on this device only and are never sent anywhere. <button onclick='persist(true)'>Save now</button> <button onclick='eraseSave()'>Erase save</button></p><p class=\"lg\"><a href=\"about.html\" data-pg=\"about\">About</a><a href=\"privacy.html\" data-pg=\"privacy\">Privacy</a><a href=\"terms.html\" data-pg=\"terms\">Terms</a><a href=\"contact.html\" data-pg=\"contact\">Contact</a><a href=\"https://www.tiktok.com/@jacobgrilliams\" target=\"_blank\" rel=\"noopener\">TikTok</a><a href=\"https://www.instagram.com/jacob.grilliams\" target=\"_blank\" rel=\"noopener\">Instagram</a></p><p><small>Ads: set AD_CONFIG.publisherId and slot IDs in the file. Until then no ad code loads.</small></p>");
 const MEALS=[["Bacon and eggs",[["bacon"],["egg"]]],["Burger night",[["groundbeef","beef"],["bread"]]],["Pasta night",[["pasta"],["tomato","cheddar","mozzarella","butter","oliveoil"]]],["Pancake stack",[["flour"],["egg"],["milk"]]],["Steak dinner",[["beef"],["potato","carrot","mushroom","onion"]]],["Fried chicken dinner",[["chicken"],["flour","breadcrumbs"],["potato","carrot"]]],["Cheesy quesadilla",[["tortilla"],["cheddar","mozzarella"]]],["Garlic shrimp",[["shrimp"],["garlic"],["butter","oliveoil"]]],["Fruit dessert",[["apple","banana","strawberry","peach","pear","blueberry","mango","cherry"],["sugar","honey","maple","flour"]]],["Loaded fries",[["potato"],["cheddar","mozzarella"],["bacon","ketchup","bbq","hotsauce"]]],["Breakfast plate",[["egg"],["bacon","sausage"],["bread","potato"]]],["Fish and chips",[["fish"],["potato"],["flour","breadcrumbs"]]]];
 const todayMeal=()=>MEALS[Math.floor(Date.now()/864e5)%MEALS.length];
 function judge(){const m=todayMeal(),it=S.st.filter(s=>s.t==="plate").flatMap(s=>s.items);if(!it.length)return null;const ids=new Set(it.flatMap(i=>[...(i.ks||[i.k]),...(i.tops||[])]));
@@ -413,6 +436,22 @@ let sc=Math.round(50*hit.length/m[1].length)+(hit.length===m[1].length?15:0)+(co
 function dailyJudge(){const r=judge(),o=document.getElementById("dres");if(!r){o.textContent="Put your meal on a plate first.";return}const st=r.sc>=90?"★★★":r.sc>=60?"★★☆":"★☆☆";o.innerHTML="<b>"+st+" "+r.sc+"/100</b><br>Ingredients: "+r.hit+" of "+r.tot+(r.cooked?"":" · not cooked yet")+(r.burnt?" · something burnt":"")+(r.over?" · over-seasoned!":r.sea?" · nicely seasoned":" · try a few shakes of seasoning")}
 $("bDaily").onclick=()=>{const m=todayMeal();modal("<h3>Challenge</h3><p><b>"+m[0]+"</b></p><p>Make your own version with whatever else you like. Your plate needs:</p><p>"+m[1].map(g=>"• "+g.join(" or ")).join("<br>")+"</p><p>Cook it, put it on a plate, then judge it. Seasonings and sauces earn bonus points. A new challenge appears every day.</p><p><button onclick=\"dailyJudge()\">Judge my plate</button></p><p id=\"dres\"></p>")};
 $("bFs").onclick=()=>document.documentElement.requestFullscreen?.();
+const CUST_NAMES=["Mara","Theo","June","Otis","Priya","Sam","Nia","Leo","Ada","Ravi","Mae","Jonah","Iris","Kai","Rosa","Finn"];
+const CUST_LINES=["No rush at all.","I have got time.","Smells great in here.","Take your time.","I am in no hurry.","Happy to wait."];
+const AV_COLORS=["#b4552a","#5c6b45","#8a5a3c","#4a6b7a","#7a4a6b","#6b5a45"];
+let svcSig="";
+function avColor(n){let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%AV_COLORS.length;return AV_COLORS[h]}
+function custPool(){const have=new Set(S.st.map(s=>EQ[s.t].m).filter(Boolean));let p=REC.filter(r=>!DRINK.test(r.name)&&r.m.some(m=>have.has(m)));if(!p.length)p=REC.filter(r=>!DRINK.test(r.name));return p.length?p:REC.slice()}
+function newCustomer(){const pool=custPool(),taken=new Set((S.customers||[]).map(c=>c.order)),free=pool.filter(r=>!taken.has(r.name)),pick=free.length?free:pool,rec=pick[Math.floor(Math.random()*pick.length)]||REC[0],name=CUST_NAMES[Math.floor(Math.random()*CUST_NAMES.length)];return{id:Math.random().toString(36).slice(2),name,order:rec.name,need:rec.need,line:CUST_LINES[Math.floor(Math.random()*CUST_LINES.length)]}}
+function findPlate(name){for(const st of S.st)if(st.t==="plate"){const i=st.items.findIndex(it=>it.dish===name);if(i>=0)return{st,i}}return null}
+function drawService(){const el=$("service");if(!el)return;el.hidden=!S.service;$("bSrv").setAttribute("aria-pressed",S.service?"true":"false");if(!S.service)return;
+const sig=[S.served,S.tips,(S.customers||[]).map(c=>c.id+c.order).join(","),S.st.filter(s=>s.t==="plate").map(s=>s.items.map(i=>i.dish||"").join("|")).join(",")].join("~");if(sig===svcSig)return;svcSig=sig;
+$("svcStat").textContent=(S.served||0)+" served · $"+(S.tips||0)+" in tips";
+$("svcList").innerHTML=(S.customers||[]).map(c=>{const ok=!!findPlate(c.order);return `<div class="cust"><span class="av" style="background:${avColor(c.name)}">${c.name[0]}</span><div class="cb"><div class="cn">${c.name}</div><div class="co">${c.order}</div><div class="cq">&ldquo;${c.line}&rdquo;</div><div class="cw">${c.need.map(g=>g.split("|").join(" or ")).join(" · ")}</div><div class="ca"><button class="go" data-act="serve" data-cust="${c.id}" ${ok?"":"disabled"}>Serve</button><button data-act="later" data-cust="${c.id}">Later</button></div></div></div>`}).join("")||'<p class="svc-note">No customers right now.</p>'}
+function serveCustomer(id){const c=(S.customers||[]).find(x=>x.id===id);if(!c)return;const hit=findPlate(c.order);if(!hit)return say("Get the "+c.order+" onto the plate first.");snap();hit.st.items.splice(hit.i,1);S.served=(S.served||0)+1;const tip=2+Math.floor(Math.random()*4);S.tips=(S.tips||0)+tip;S.customers=S.customers.filter(x=>x.id!==id);S.customers.push(newCustomer());say(c.name+" loved the "+c.order+"! +$"+tip+" tip.");beep(820);persist();draw()}
+function laterCustomer(id){const c=(S.customers||[]).find(x=>x.id===id);if(!c)return;S.customers=S.customers.filter(x=>x.id!==id);S.customers.push(newCustomer());say(c.name+" will come back later. No rush.");persist();draw()}
+$("bSrv").onclick=()=>{S.service=!S.service;if(S.service&&!(S.customers||[]).length)S.customers=[newCustomer(),newCustomer(),newCustomer()];svcSig="";say(S.service?"Customers are here. Take your time.":"Customers are gone for now.");persist();drawService();draw()};
+$("svcList").onclick=e=>{const b=e.target.closest("button[data-cust]");if(!b)return;if(b.dataset.act==="serve")serveCustomer(b.dataset.cust);else if(b.dataset.act==="later")laterCustomer(b.dataset.cust)};
 $("bUn").onclick=()=>{if(U.length){R.push(JSON.stringify(S));load(U.pop())}};
 $("bRe").onclick=()=>{if(R.length){U.push(JSON.stringify(S));load(R.pop())}};
 $("bClr").onclick=()=>{snap();S.st.forEach(s=>{s.items=[]});draw()};
@@ -446,8 +485,8 @@ function mineHTML(){let h="";if(CUSTOM.length)h+="<h3>My recipes</h3>"+CUSTOM.ma
 if(MYMEALS.length)h+="<h3>My meals</h3>"+MYMEALS.map((m,i)=>"<p><b>"+m.name+"</b><br>"+m.dishes.join(" + ")+"<br><button onclick='makeMeal("+i+")'>Set out ingredients</button> <button onclick='delMeal("+i+")'>Delete</button></p>").join("");return h}
 function delRec(i){const r=CUSTOM.splice(i,1)[0],j=REC.indexOf(r);if(j>=0)REC.splice(j,1);persist();$("bBook").click()}
 function delMeal(i){MYMEALS.splice(i,1);persist();$("bBook").click()}
-function persist(v){if(noSave||(!S.st.length&&!book.length&&!CUSTOM.length&&!MYMEALS.length))return;try{localStorage.setItem(SAVE,JSON.stringify({S,book,foods:[...foods],DISC,CUSTOM,MYMEALS,liq:LIQUIDS.slice(LBASE),useF,mute:!!beep.off}));if(v===true)say("Saved.")}catch(e){if(v===true)say("Couldn't save (storage is blocked or full).")}}
-function restore(){try{const j=localStorage.getItem(SAVE);if(!j)return;const d=JSON.parse(j);if(d.S&&Array.isArray(d.S.st))S=d.S;uid=Math.max(1,...S.st.map(x=>x.id+1));book=d.book||[];(d.foods||[]).forEach(f=>foods.add(f));DISC=d.DISC||{};for(const k in DISC)COLOR[k]=DISC[k].col;(d.liq||[]).forEach(x=>{if(!LIQUIDS.includes(x))LIQUIDS.push(x)});CUSTOM=d.CUSTOM||[];CUSTOM.forEach(c=>REC.push(c));MYMEALS=d.MYMEALS||[];useF=!!d.useF;beep.off=!!d.mute;if(S.st.length)$("play").textContent="CONTINUE"}catch(e){}}
+function persist(v){if(noSave||(!S.st.length&&!book.length&&!CUSTOM.length&&!MYMEALS.length&&!(S.customers||[]).length))return;try{localStorage.setItem(SAVE,JSON.stringify({S,book,foods:[...foods],DISC,CUSTOM,MYMEALS,liq:LIQUIDS.slice(LBASE),useF,mute:!!beep.off}));if(v===true)say("Saved.")}catch(e){if(v===true)say("Couldn't save (storage is blocked or full).")}}
+function restore(){try{const j=localStorage.getItem(SAVE);if(!j)return;const d=JSON.parse(j);if(d.S&&Array.isArray(d.S.st))S=d.S;S.customers=S.customers||[];S.served=S.served||0;S.tips=S.tips||0;S.service=!!S.service;uid=Math.max(1,...S.st.map(x=>x.id+1));book=d.book||[];(d.foods||[]).forEach(f=>foods.add(f));DISC=d.DISC||{};for(const k in DISC)COLOR[k]=DISC[k].col;(d.liq||[]).forEach(x=>{if(!LIQUIDS.includes(x))LIQUIDS.push(x)});CUSTOM=d.CUSTOM||[];CUSTOM.forEach(c=>REC.push(c));MYMEALS=d.MYMEALS||[];useF=!!d.useF;beep.off=!!d.mute;if(S.st.length)$("play").textContent="CONTINUE"}catch(e){}}
 function eraseSave(){noSave=true;try{localStorage.removeItem(SAVE)}catch(e){}location.reload()}
 restore();Ads.init();inv();draw();let last=performance.now(),tk=0;setInterval(()=>{const n=performance.now();step((n-last)/1000);last=n;if(++tk%20===0)persist()},250);addEventListener("pagehide",()=>persist());document.addEventListener("visibilitychange",()=>{if(document.hidden)persist()});
 </script></body></html>
